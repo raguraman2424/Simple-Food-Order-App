@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Yummies – Food Delivery App (Prototype)</title>
+  <style>
+    :root{
+      --brand:#ff6a00; /* primary orange */
+      --brand-600:#f55f00;
+      --brand-700:#e45700;
+      --text:#1f2937;
+      --muted:#6b7280;
+      --bg:#f7f7f8;
+      --card:#ffffff;
+      --success:#22c55e;
+      --danger:#ef4444;
+      --radius:16px;
+      --shadow:0 6px 24px rgba(0,0,0,.08);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--text); background:var(--bg);
+      display:flex; justify-content:center; align-items:stretch;
+    }
+    /* App frame (mobile-first, but expands nicely) */
+    .app{ width:100%; max-width:420px; height:100dvh; background:var(--bg); display:flex; flex-direction:column; position:relative; }
+
+    /* Top bar */
+    .topbar{ display:flex; align-items:center; justify-content:space-between; padding:12px 16px; background:var(--card); box-shadow:var(--shadow); position:sticky; top:0; z-index:10; }
+    .brand{ display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.3px; }
+    .brand .logo{ width:32px; height:32px; border-radius:50%; background:var(--brand); color:#fff; display:grid; place-items:center; font-size:18px; box-shadow:0 4px 10px rgba(255,106,0,.35) }
+    .iconbtn{ border:none; background:#fff; border-radius:12px; padding:10px 12px; box-shadow:var(--shadow); display:flex; align-items:center; gap:8px; cursor:pointer; }
+    .icon{ font-size:18px }
+    .cart-badge{ background:var(--brand); color:#fff; border-radius:999px; min-width:20px; height:20px; display:grid; place-items:center; font-size:12px; padding:0 6px; }
+
+    /* Screens */
+    .screen{ display:none; padding:16px; overflow:auto; }
+    .screen.active{ display:block; }
+
+    .card{ background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); }
+    .btn{ appearance:none; border:none; border-radius:12px; padding:12px 16px; font-weight:700; cursor:pointer; }
+    .btn.primary{ background:var(--brand); color:#fff; }
+    .btn.primary:active{ transform:translateY(1px) }
+    .btn.ghost{ background:transparent; border:1px solid #e5e7eb; color:var(--text) }
+
+    .grid{ display:grid; gap:12px }
+    .grid.cols-2{ grid-template-columns:1fr 1fr }
+
+    .search{ display:flex; gap:10px; }
+    .search input{ flex:1; border:1px solid #e5e7eb; border-radius:12px; padding:12px 14px; }
+
+    .category{ display:flex; gap:10px; overflow:auto; padding-bottom:6px }
+    .pill{ background:#fff; border:1px solid #eee; padding:10px 14px; border-radius:999px; white-space:nowrap; cursor:pointer }
+    .pill.active{ background:var(--brand); color:#fff; border-color:transparent }
+
+    .product{ overflow:hidden }
+    .product .img{ background:#fff5ef; border-bottom:1px solid #f0f0f0; aspect-ratio:1.4/1; display:grid; place-items:center; font-size:48px }
+    .product .body{ padding:10px 12px; display:grid; gap:6px }
+    .price{ font-weight:800 }
+    .muted{ color:var(--muted) }
+
+    .qty{ display:flex; align-items:center; gap:8px }
+    .qty button{ width:28px; height:28px; border-radius:8px; border:1px solid #e5e7eb; background:#fff; }
+
+    .sticky-cta{ position:sticky; bottom:0; background:linear-gradient(180deg, rgba(247,247,248,0) 0%, rgba(247,247,248,1) 24%); padding:16px 0 8px }
+
+    /* Bottom nav */
+    .bottomnav{ display:grid; grid-template-columns:repeat(5,1fr); gap:6px; background:#fff; padding:10px; box-shadow:0 -8px 24px rgba(0,0,0,.08); position:sticky; bottom:0; z-index:10 }
+    .tab{ display:grid; gap:4px; place-items:center; font-size:12px; padding:8px 6px; border-radius:10px; cursor:pointer }
+    .tab.active{ color:var(--brand); background:#fff3e8; }
+
+    /* Forms */
+    .form{ display:grid; gap:12px }
+    .field{ display:grid; gap:6px }
+    .field label{ font-size:14px; color:var(--muted) }
+    .field input{ padding:12px 14px; border-radius:12px; border:1px solid #e5e7eb; }
+
+    .list{ display:grid; gap:12px }
+    .row{ display:flex; align-items:center; justify-content:space-between; gap:12px }
+
+    .menu{ position:fixed; right:12px; top:64px; background:#fff; border-radius:16px; box-shadow:var(--shadow); padding:8px; width:220px; display:none }
+    .menu.open{ display:block }
+    .menu a{ display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; text-decoration:none; color:var(--text) }
+    .menu a:hover{ background:#f7f7f8 }
+
+    /* Splash */
+    .splash{ height:calc(100dvh - 56px); display:grid; place-items:center; text-align:center }
+    .splash .plate{ width:88%; max-width:320px; aspect-ratio:3/4; background:linear-gradient(145deg,#fff,#ffe9dc); border-radius:28px; display:grid; place-items:center; box-shadow:var(--shadow); }
+    .splash .plate span{ font-size:72px }
+
+    .progress{ display:flex; align-items:center; gap:8px; font-size:14px }
+    .progress .dot{ width:8px; height:8px; background:#d1d5db; border-radius:999px }
+    .progress .dot.active{ background:var(--brand) }
+
+    /* Order tracker */
+    .timeline{ display:grid; gap:14px; padding:10px 12px }
+    .step{ display:flex; gap:12px; align-items:flex-start }
+    .step .bullet{ width:14px; height:14px; border-radius:999px; background:#e5e7eb; margin-top:4px }
+    .step.done .bullet{ background:var(--success) }
+    .step .content{ display:grid; gap:2px }
+    .step .title{ font-weight:700 }
+
+    /* Utility */
+    .hidden{ display:none !important }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="brand"><div class="logo">🍲</div> <div>Yummies</div></div>
+      <div style="display:flex; gap:8px; align-items:center">
+        <button class="iconbtn" id="openMenu" aria-label="Open menu"><span class="icon">☰</span></button>
+        <button class="iconbtn" onclick="go('cart')" aria-label="Cart">
+          <span class="icon">🛒</span>
+          <span class="cart-badge" id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Dropdown menu -->
+    <nav class="menu" id="menu">
+      <a href="#" onclick="go('home');closeMenu()">🏠 Home</a>
+      <a href="#" onclick="go('orders');closeMenu()">📦 Order history</a>
+      <a href="#" onclick="go('profile');closeMenu()">👤 Profile</a>
+      <a href="#" onclick="go('login');closeMenu()">↪️ Sign out</a>
+    </nav>
+
+    <!-- Screens -->
+    <main id="screens">
+
+      <!-- Splash -->
+      <section class="screen active" id="splash">
+        <div class="splash">
+          <div style="display:grid; gap:18px; place-items:center">
+            <div class="plate"><span>🍛</span></div>
+            <h1 style="margin:0">Delicious meals, fast delivery</h1>
+            <p class="muted" style="margin:0 18px; text-align:center">What would you like to eat today?</p>
+            <button class="btn primary" onclick="go('login')">Get Started</button>
+            <div class="progress" aria-hidden="true"><div class="dot active"></div><div class="dot"></div><div class="dot"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Login -->
+      <section class="screen" id="login">
+        <h2>Welcome back</h2>
+        <form class="form" onsubmit="event.preventDefault(); go('home')">
+          <div class="field"><label>Email address</label><input type="email" required placeholder="you@example.com" /></div>
+          <div class="field"><label>Password</label><input type="password" required placeholder="••••••••" /></div>
+          <button class="btn primary" type="submit">Log in</button>
+        </form>
+        <div style="height:12px"></div>
+        <div class="grid cols-2">
+          <button class="btn ghost" onclick="go('home')">🔵 Sign in with Google</button>
+          <button class="btn ghost" onclick="go('home')">🔗 Sign in with LinkedIn</button>
+          <button class="btn ghost" onclick="go('home')">🔷 Sign in with Facebook</button>
+          <button class="btn ghost" onclick="go('signup')">Create account</button>
+        </div>
+      </section>
+
+      <!-- Signup -->
+      <section class="screen" id="signup">
+        <h2>Create account</h2>
+        <form class="form" onsubmit="event.preventDefault(); go('home')">
+          <div class="field"><label>Full name</label><input required placeholder="Your name" /></div>
+          <div class="field"><label>Email</label><input type="email" required placeholder="you@example.com" /></div>
+          <div class="field"><label>Password</label><input type="password" required placeholder="Create a password" /></div>
+          <button class="btn primary" type="submit">Create account</button>
+        </form>
+      </section>
+
+      <!-- Home -->
+      <section class="screen" id="home">
+        <div class="search">
+          <input id="search" placeholder="Search dishes, restaurants…" oninput="renderProducts()" />
+          <button class="btn ghost" onclick="go('cart')">🛒</button>
+        </div>
+        <div style="height:12px"></div>
+        <div class="category" id="categories"></div>
+        <div style="height:12px"></div>
+        <h3 style="margin:8px 0">Today’s Specials</h3>
+        <div class="grid cols-2" id="productGrid"></div>
+      </section>
+
+      <!-- Product detail -->
+      <section class="screen" id="detail">
+        <div class="card" id="detailCard" style="overflow:hidden">
+          <div class="img" id="detailImg" style="aspect-ratio:16/10">🍝</div>
+          <div class="body">
+            <h2 id="detailName" style="margin:0">—</h2>
+            <p class="muted" id="detailDesc">—</p>
+            <div class="row">
+              <div class="price" id="detailPrice">₹—</div>
+              <div class="qty">
+                <button onclick="changeDetailQty(-1)">−</button>
+                <div id="detailQty">1</div>
+                <button onclick="changeDetailQty(1)">+</button>
+              </div>
+            </div>
+            <div class="sticky-cta">
+              <button class="btn primary" style="width:100%" onclick="addDetailToCart()">Add to cart</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cart -->
+      <section class="screen" id="cart">
+        <h2>Your Cart</h2>
+        <div class="list" id="cartList"></div>
+        <div class="card" style="padding:12px; margin-top:12px">
+          <div class="row"><div class="muted">Subtotal</div><div id="subtotal">₹0</div></div>
+          <div class="row"><div class="muted">Delivery</div><div id="delivery">₹30</div></div>
+          <div class="row" style="font-weight:800"><div>Total</div><div id="total">₹30</div></div>
+          <div class="sticky-cta"><button class="btn primary" style="width:100%" onclick="go('checkout')">Checkout</button></div>
+        </div>
+      </section>
+
+      <!-- Checkout (address) -->
+      <section class="screen" id="checkout">
+        <h2>Delivery Address</h2>
+        <form class="form" onsubmit="event.preventDefault(); go('payment')">
+          <div class="field"><label>Name</label><input required placeholder="Full name" /></div>
+          <div class="field"><label>Address</label><input required placeholder="Street and number" /></div>
+          <div class="field"><label>City</label><input required placeholder="City" /></div>
+          <div class="field"><label>Phone</label><input required placeholder="Mobile number" /></div>
+          <button class="btn primary" type="submit">Proceed to payment</button>
+        </form>
+      </section>
+
+      <!-- Payment -->
+      <section class="screen" id="payment">
+        <h2>Payment</h2>
+        <div class="card" style="padding:12px; display:grid; gap:10px">
+          <label style="display:flex; gap:8px; align-items:center"><input type="radio" name="pay" checked /> 💳 Visa **** 4242</label>
+          <label style="display:flex; gap:8px; align-items:center"><input type="radio" name="pay" /> 🏦 UPI</label>
+          <label style="display:flex; gap:8px; align-items:center"><input type="radio" name="pay" /> 💵 Cash on delivery</label>
+          <button class="btn primary" onclick="placeOrder()">Pay & place order</button>
+        </div>
+      </section>
+
+      <!-- Confirmation -->
+      <section class="screen" id="confirmed">
+        <div class="card" style="padding:24px; text-align:center">
+          <div style="font-size:64px">✅</div>
+          <h2>Order placed!</h2>
+          <p class="muted">Your tasty food is on the way.</p>
+          <button class="btn primary" onclick="go('track')">Track order</button>
+        </div>
+      </section>
+
+      <!-- Order tracking -->
+      <section class="screen" id="track">
+        <h2>Track Order</h2>
+        <div class="card timeline">
+          <div class="step done"><div class="bullet"></div><div class="content"><div class="title">Order Placed</div><div class="muted">We received your order</div></div></div>
+          <div class="step done"><div class="bullet"></div><div class="content"><div class="title">Restaurant Confirmed</div><div class="muted">Chef is preparing</div></div></div>
+          <div class="step"><div class="bullet"></div><div class="content"><div class="title">Out for Delivery</div><div class="muted">Rider is on the way</div></div></div>
+          <div class="step"><div class="bullet"></div><div class="content"><div class="title">Delivered</div><div class="muted">Enjoy your meal!</div></div></div>
+        </div>
+        <div class="sticky-cta"><button class="btn ghost" style="width:100%" onclick="go('home')">Back to Home</button></div>
+      </section>
+
+      <!-- Orders (history) -->
+      <section class="screen" id="orders">
+        <h2>Order History</h2>
+        <div class="card" style="padding:12px">
+          <div class="row"><div>Pizza Margherita</div><div class="muted">Delivered</div></div>
+          <div class="row"><div>Masala Dosa</div><div class="muted">Delivered</div></div>
+        </div>
+      </section>
+
+      <!-- Profile -->
+      <section class="screen" id="profile">
+        <h2>Your Profile</h2>
+        <div class="card" style="padding:12px; display:grid; gap:8px">
+          <div class="row"><div class="muted">Name</div><div>Ragu</div></div>
+          <div class="row"><div class="muted">Email</div><div>you@example.com</div></div>
+          <button class="btn ghost" onclick="go('login')">Sign out</button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom navigation -->
+    <nav class="bottomnav" aria-label="Primary">
+      <div class="tab active" id="tab-home" onclick="go('home')">🏠<div>Home</div></div>
+      <div class="tab" id="tab-search" onclick="document.getElementById('search').focus(); go('home')">🔍<div>Search</div></div>
+      <div class="tab" id="tab-cart" onclick="go('cart')">🛒<div>Cart</div></div>
+      <div class="tab" id="tab-orders" onclick="go('orders')">📦<div>Orders</div></div>
+      <div class="tab" id="tab-profile" onclick="go('profile')">👤<div>Profile</div></div>
+    </nav>
+  </div>
+
+  <script>
+    // ------- Data
+    const PRODUCTS = [
+      {id:1, name:'Veg Biryani', price:199, emoji:'🥘', desc:'Aromatic basmati rice with veggies & spices', cat:'Indian'},
+      {id:2, name:'Paneer Tikka', price:179, emoji:'🧀', desc:'Grilled paneer with tandoori spices', cat:'Indian'},
+      {id:3, name:'Margherita Pizza', price:249, emoji:'🍕', desc:'Classic cheese pizza with basil', cat:'Italian'},
+      {id:4, name:'Pasta Alfredo', price:229, emoji:'🍝', desc:'Creamy white sauce pasta', cat:'Italian'},
+      {id:5, name:'Veg Burger', price:149, emoji:'🍔', desc:'Crispy patty with fresh veggies', cat:'Fast Food'},
+      {id:6, name:'French Fries', price:99, emoji:'🍟', desc:'Golden & crispy', cat:'Fast Food'},
+      {id:7, name:'Dosa', price:139, emoji:'🥞', desc:'Crispy dosa with chutney & sambar', cat:'South Indian'},
+      {id:8, name:'Idli', price:99, emoji:'🍘', desc:'Soft idlis with chutney', cat:'South Indian'},
+    ];
+    const CATEGORIES = ['All','Indian','Italian','Fast Food','South Indian'];
+
+    let state = {
+      screen:'splash',
+      cart:[],
+      current:null,
+      currentQty:1,
+      category:'All',
+      query:''
+    };
+
+    // ------- Navigation helpers
+    function go(screen){
+      state.screen = screen;
+      document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+      document.getElementById(screen).classList.add('active');
+      document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+      const map = {home:'tab-home', cart:'tab-cart', orders:'tab-orders', profile:'tab-profile'};
+      if(map[screen]) document.getElementById(map[screen]).classList.add('active');
+      if(screen==='home'){ renderProducts(); }
+      if(screen==='cart'){ renderCart(); }
+      if(screen==='detail'){ renderDetail(); }
+      window.scrollTo({top:0, behavior:'instant'});
+    }
+
+    // ------- Menu toggle
+    const menuBtn = document.getElementById('openMenu');
+    const menu = document.getElementById('menu');
+    menuBtn.addEventListener('click', ()=> menu.classList.toggle('open'));
+    function closeMenu(){ menu.classList.remove('open'); }
+
+    // ------- Categories
+    const catWrap = document.getElementById('categories');
+    function renderCategories(){
+      catWrap.innerHTML = '';
+      CATEGORIES.forEach(c=>{
+        const btn = document.createElement('button');
+        btn.className = 'pill'+(state.category===c?' active':'');
+        btn.textContent = c;
+        btn.onclick = ()=>{ state.category=c; renderProducts(); };
+        catWrap.appendChild(btn);
+      });
+    }
+
+    // ------- Products grid
+    function renderProducts(){
+      const grid = document.getElementById('productGrid');
+      const q = (document.getElementById('search')?.value||'').toLowerCase();
+      const filtered = PRODUCTS.filter(p=> (state.category==='All'||p.cat===state.category) && (p.name.toLowerCase().includes(q)) );
+      grid.innerHTML = '';
+      filtered.forEach(p=>{
+        const card = document.createElement('div');
+        card.className = 'card product';
+        card.innerHTML = `
+          <div class="img">${p.emoji}</div>
+          <div class="body">
+            <div style="display:flex; justify-content:space-between; align-items:center">
+              <div>
+                <div style="font-weight:700">${p.name}</div>
+                <div class="muted" style="font-size:12px">${p.cat}</div>
+              </div>
+              <div class="price">₹${p.price}</div>
+            </div>
+            <button class="btn primary" onclick="openDetail(${p.id})">View</button>
+          </div>`;
+        grid.appendChild(card);
+      });
+      renderCategories();
+    }
+
+    function openDetail(id){
+      state.current = PRODUCTS.find(p=>p.id===id);
+      state.currentQty = 1;
+      go('detail');
+    }
+
+    // ------- Detail screen
+    function renderDetail(){
+      if(!state.current) return;
+      document.getElementById('detailImg').textContent = state.current.emoji;
+      document.getElementById('detailName').textContent = state.current.name;
+      document.getElementById('detailDesc').textContent = state.current.desc;
+      document.getElementById('detailPrice').textContent = '₹'+state.current.price;
+      document.getElementById('detailQty').textContent = state.currentQty;
+    }
+    function changeDetailQty(delta){
+      state.currentQty = Math.max(1, state.currentQty + delta);
+      document.getElementById('detailQty').textContent = state.currentQty;
+    }
+    function addDetailToCart(){
+      const p = state.current; if(!p) return;
+      const existing = state.cart.find(i=>i.id===p.id);
+      if(existing){ existing.qty += state.currentQty; }
+      else{ state.cart.push({id:p.id, name:p.name, price:p.price, emoji:p.emoji, qty: state.currentQty}); }
+      updateCartCount();
+      go('cart');
+    }
+
+    // ------- Cart
+    function renderCart(){
+      const wrap = document.getElementById('cartList');
+      wrap.innerHTML='';
+      if(state.cart.length===0){
+        wrap.innerHTML = `<div class="card" style="padding:16px; text-align:center">🛍️ Your cart is empty</div>`;
+      } else {
+        state.cart.forEach((item,idx)=>{
+          const row = document.createElement('div');
+          row.className = 'card';
+          row.style.padding = '10px 12px';
+          row.innerHTML = `
+            <div class="row">
+              <div style="display:flex; align-items:center; gap:10px"><div style="font-size:24px">${item.emoji}</div><div>${item.name}</div></div>
+              <div class="qty">
+                <button onclick="changeQty(${idx},-1)">−</button>
+                <div>${item.qty}</div>
+                <button onclick="changeQty(${idx},1)">+</button>
+              </div>
+            </div>
+            <div class="row"><div class="muted">Price</div><div>₹${item.price*item.qty}</div></div>`;
+          wrap.appendChild(row);
+        });
+      }
+      const subtotal = state.cart.reduce((s,i)=>s+i.price*i.qty,0);
+      document.getElementById('subtotal').textContent = '₹'+subtotal;
+      const delivery = subtotal>0?30:0; // flat for demo
+      document.getElementById('delivery').textContent = '₹'+delivery;
+      document.getElementById('total').textContent = '₹'+(subtotal+delivery);
+      updateCartCount();
+    }
+    function changeQty(index,delta){
+      const it = state.cart[index];
+      it.qty += delta; if(it.qty<=0){ state.cart.splice(index,1); }
+      renderCart();
+    }
+    function updateCartCount(){
+      const count = state.cart.reduce((s,i)=>s+i.qty,0);
+      document.getElementById('cartCount').textContent = count;
+    }
+
+    // ------- Checkout -> Payment -> Track
+    function placeOrder(){
+      if(state.cart.length===0){ alert('Your cart is empty'); return; }
+      state.cart = []; updateCartCount();
+      go('confirmed');
+    }
+
+    // Init
+    renderProducts();
+    updateCartCount();
+    // Start on splash, then auto to login if desired
+    // setTimeout(()=>go('login'), 1200);
+  </script>
+</body>
+</html>

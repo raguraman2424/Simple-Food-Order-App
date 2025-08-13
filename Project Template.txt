@@ -1,0 +1,36 @@
+# 🍔 Food Delivery App – UI Prototype
+
+This project is a **frontend prototype** of a food delivery application inspired by a Figma design.  
+It simulates the **user experience** of browsing food items, placing orders, and tracking delivery, built using **HTML, CSS, and JavaScript**.
+
+---
+
+## 📸 Screens Overview
+- **Splash Screen** – App introduction with call-to-action.
+- **Authentication** – Login & Sign-up with email/password or social logins (Google, LinkedIn, Facebook).
+- **Home** – Food categories, search bar, and special offers.
+- **Product Listing** – Menu with images, prices, and quick add-to-cart.
+- **Product Details** – Detailed view with “Add to Cart” option.
+- **Cart & Checkout** – Review orders and enter address.
+- **Payment Gateway** – Simulated payment and order confirmation.
+- **Order Tracking** – Real-time delivery progress.
+- **Navigation Menu** – Profile, order history, and settings.
+
+---
+
+## 🛠️ Technologies Used
+- **HTML5** – Semantic and structured markup.
+- **CSS3** – Custom styling with responsive design.
+- **JavaScript (Vanilla)** – Navigation, cart functionality, and UI interactions.
+
+---
+
+## 🚀 How to Run
+1. **Clone the repository**  
+   ```bash
+   git clone https://github.com/your-username/food-delivery-app.git
+
+
+
+## I have created project using ui and ux desing then I converted into HTML,CSS,JS project
+## Simple Food Order App Using UI and UX Desing 
